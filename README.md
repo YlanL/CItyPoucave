@@ -44,16 +44,21 @@ In the output, you'll find options to open the app in a
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
-## Test PostgreSQL connection
+## Database with Docker Compose
 
-Set the connection values in `.env`, then install the PostgreSQL driver and run the test script:
+Start PostgreSQL with the schema and sample data:
 
-```powershell
-npm install pg
-node --env-file=.env .\scripts\test-db-connection.cjs
+```bash
+docker compose up -d
 ```
 
-The `.env` file is local and ignored by Git. Replace `PGPASSWORD` with your PostgreSQL password. The Docker container must be running and expose port `5432` to the host for `127.0.0.1:5432` to work.
+Connect on `localhost:5432` with database `citypoucave`, user `citypoucave`,
+and password `citypoucave_dev` by default. Override the password by setting
+`POSTGRES_PASSWORD` in the environment before starting Compose.
+
+The SQL initialization scripts run only when the database volume is first
+created. Stop the database with `docker compose down`; its data remains in the
+named volume.
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
