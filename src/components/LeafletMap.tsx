@@ -1,14 +1,37 @@
+import { useRef } from "react";
 import { StyleSheet } from "react-native";
-import WebView from "react-native-webview";
+import { WebView } from "react-native-webview";
 
 import leafletMapDocument from "./leafletMapDocument";
 
-//affichage de la carte pour mobile
+type MarkerItem = {
+  id: number;
+  lat: number;
+  lng: number;
+  titre: string;
+  desc: string;
+};
 
-export default function LeafletMap() {
+export default function LeafletMap({ markers = [] }: { markers?: MarkerItem[] }) {
+  const webViewRef = useRef<WebView>(null);
+
+  const handleLoadEnd = () => {
+    const script = `
+      if (window.afficherMarqueurs) {
+        window.afficherMarqueurs(${JSON.stringify(markers)});
+      }
+      true;
+    `;
+    webViewRef.current?.injectJavaScript(script);
+  };
+
   return (
     <WebView
+      ref={webViewRef}
+      onLoadEnd={handleLoadEnd}
       source={{ html: leafletMapDocument }}
+      mixedContentMode="always"
+      originWhitelist={['*']}
       style={styles.map}
       javaScriptEnabled
       accessible

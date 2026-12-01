@@ -1,5 +1,5 @@
 //map basé a Paris parce que flemme de faire a géoloc maintenant
-
+import API_CONFIG from "../config/api"; 
 const leafletMapDocument = `<!doctype html>
 <html lang="fr">
   <head>
@@ -31,8 +31,6 @@ const leafletMapDocument = `<!doctype html>
       crossorigin=""
     ></script>
 
-
-    
     <script>
       const map = L.map("map", {
         center: [48.8566, 2.3522],
@@ -47,9 +45,58 @@ const leafletMapDocument = `<!doctype html>
       }).addTo(map);
 
       L.control.zoom({ position: "topright" }).addTo(map);
-      L.marker([48.8566, 2.3522]).addTo(map).bindPopup("Paris, France");
+
+      // Groupe pour contenir tous les marqueurs envoyés par React Native
+      const groupeMarqueurs = L.featureGroup().addTo(map);
+
+      // Fonction appelée par LeafletMap.tsx
+      window.afficherMarqueurs = function(liste) {
+        groupeMarqueurs.clearLayers();
+
+        liste.forEach(function(point) {
+          L.marker([point.lat, point.lng])
+            .bindPopup("<b>" + point.titre + "</b><br>" + point.desc)
+            .addTo(groupeMarqueurs);
+        });
+    
+        // Recadre automatiquement la carte pour voir tous les points (Bastia + Louvre)
+        if (liste.length > 0) {
+          map.fitBounds(groupeMarqueurs.getBounds(), { padding: [40, 40] });
+        }
+      };
+      const saveData = async () => {
+    try {
+      const result = await fetch("${API_CONFIG.BASE_URL}/anomaly-post",{
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ latitude, longitude }),
+      });
+
+      const data = await result.json();
+
+      if (result.ok){
+        alert("Anomalie enregistrée avec succès");
+      } else {
+        alert(data.error ?? "Erreur lors de l'enregistrement de l'anomalie");
+      }
+    } catch (error) {
+      alert("Impossible de joindre le serveur");
+    }
+  };
+      let latitude = "";
+      let longitude = "";
+      map.on('click', function(e) {
+          var marker = new L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
+          latitude = e.latlng.lat;
+          longitude = e.latlng.lng;
+          saveData();
+
+      });
     </script>
   </body>
 </html>`;
 
 export default leafletMapDocument;
+
+//https://www.youtube.com/watch?v=nuvictDdCHI
+
