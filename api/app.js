@@ -14,11 +14,13 @@ const port = process.env.PORT || 3000;
 app.use(express.json()); // avant les routers
 const indexRouter = require("./routes/index.js");
 const userRouter = require("./routes/user.js");
+const mapRouter = require("./routes/map.js");
 
 //déclaration des router utilisés dans les fichiers des routes
 
 app.use("/", indexRouter);
 app.use("/", userRouter);
+app.use("/", mapRouter);
 
 app.listen(port, hostname, () => {
   console.log(`Serveur démarré sur le port ${port}`);

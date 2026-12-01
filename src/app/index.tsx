@@ -1,15 +1,11 @@
-import * as Device from "expo-device";
 import { Platform, StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AnimatedIcon } from "@/components/animated-icon";
-import { HintRow } from "@/components/hint-row";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { WebBadge } from "@/components/web-badge";
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme";
-import { Link } from "expo-router";
 import { View, Button } from "react-native";
-import { navigate } from "expo-router/build/global-state/router.js";
 import { useRouter } from "expo-router";
 
 export default function HomeScreen() {
@@ -24,10 +20,10 @@ export default function HomeScreen() {
           </ThemedText>
         </ThemedView>
         <View style={styles.buttonContainer}>
-          <Button title="Connexion" onPress={() => navigate("/login")} />
-          <Button title="Inscription" onPress={() => navigate("/register")} />
+          <Button title="Connexion" onPress={() => router.push("/login")} />
+          <Button title="Inscription" onPress={() => router.push("/register")} />
           <Button title="Health" onPress={() => router.push("/health")} />
-
+          <Button title="Carte Leaflet" onPress={() => router.push("/map")} />
         </View>
 
         {Platform.OS === "web" && <WebBadge />}
