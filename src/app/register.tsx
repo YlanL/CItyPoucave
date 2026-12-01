@@ -8,6 +8,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import API_CONFIG from "../config/api";
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PASSWORD_PATTERN = /^(?=.*\p{L})(?=.*\p{Nd})(?=.*[^\p{L}\p{N}\s])\S{8,30}$/u;
+const CODE_PATTERN = /^\d{5}$/; 
+
 export default function Register() {
   const [email, setEmail] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -20,6 +24,24 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   
   const saveData = async () => {
+    if (!EMAIL_PATTERN.test(email.trim())) {
+      alert("Veuillez saisir une adresse e-mail valide (ex. nomprenom@test.fr)");
+      return;
+    }
+    
+    if (!PASSWORD_PATTERN.test(password)) {
+      alert(
+        "Le mot de passe doit contenir entre 8 et 30 caractères, avec au moins une lettre, un chiffre et un caractère spécial. Les espaces ne sont pas autorisés.",
+      );
+      return;
+    }
+
+    if (!CODE_PATTERN.test(postcode)) {
+      alert("Veuillez saisir un code postal valide (5 chiffres)");
+      return;
+    }
+    
+
     if (
       email &&
       firstName &&
@@ -40,7 +62,7 @@ export default function Register() {
           body: JSON.stringify({
             firstName,
             lastName,
-            email,
+            email: email.trim(),
             address,
             postcode,
             city,
