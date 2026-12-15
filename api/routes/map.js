@@ -4,7 +4,7 @@ const { pool } = require("../database/pool");
 const router = express.Router();
 
 // POST /map
-router.post("/anomaly-post", async (req, res) => {
+router.post("/marker-post", async (req, res) => {
   try {
     const { latitude, longitude } = req.body || {};
 
@@ -33,7 +33,7 @@ router.post("/anomaly-post", async (req, res) => {
   }
 });
 
-router.get("/anomaly-get", async (req, res) => {
+router.get("/marker-get", async (req, res) => {
   try {
     const text = "SELECT latitude::float as lat, longitude::float as lng FROM anomalie";
 

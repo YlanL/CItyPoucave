@@ -9,7 +9,7 @@ export default function MapScreen() {
 
   const [MapPoints, setMapPoints] = useState([]);
   useEffect(() => {
-    fetch(`${API_CONFIG.BASE_URL}/anomaly-get`)
+    fetch(`${API_CONFIG.BASE_URL}/marker-get`)
       .then((response) => response.json())
       .then((json) => {
         setMapPoints(json.data || []);

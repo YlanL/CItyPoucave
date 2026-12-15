@@ -3,7 +3,9 @@ import { Asset } from "expo-asset";
 import { Platform } from "react-native";
 import API_CONFIG from "../config/api";
 
-const rawUri = Asset.fromModule(require("../../assets/images/marker_eau.png")).uri;
+const rawUri = Asset.fromModule(
+  require("../../assets/images/marker_eau.png"),
+).uri;
 const markerUri =
   Platform.OS === "web" &&
   typeof window !== "undefined" &&
@@ -37,8 +39,16 @@ const leafletMapDocument = `<!doctype html>
   <body>
     <div id="map" role="application" aria-label="Carte interactive"></div>
     <dialog id="marker-dialog">
-      <h2 id="marker-dialog-title">Ajouter un marqueur</h2>
-      <p id="marker-dialog-description">Voulez-vous ajouter un marqueur à cet endroit ?</p>
+      <h2 id="marker-dialog-description">Voulez-vous ajouter un marqueur à cet endroit ?</h2>
+      <select name="anomaly" id="anomaly-select">
+        <option value="">Veuillez choisir une anomalie</option>
+        <option value="road">Voirie et chaussée</option>
+        <option value="furniture">Mobilier et signalisation</option>
+        <option value="park">Espaces verts et vegetation</option>
+        <option value="trash">Propreté et déchets</option>
+        <option value="water">Eau et réseaux</option>f
+        <option value="other">Autres</option>
+      </select>
       <button id="marker-dialog-confirm">Oui</button>
       <button id="marker-dialog-cancel"">Non</button>
     </dialog>
@@ -52,7 +62,7 @@ const leafletMapDocument = `<!doctype html>
     const dialog = document.getElementById("marker-dialog"); //bouton pour marker
     const confirmButton = document.getElementById("marker-dialog-confirm");
     const cancelButton = document.getElementById("marker-dialog-cancel");
-
+    const anomalySelect = document.getElementById("anomaly-select");
       const map = L.map("map", {
         center: [48.8566, 2.3522],
         zoom: 13,
@@ -66,6 +76,19 @@ const leafletMapDocument = `<!doctype html>
       }).addTo(map);
 
       L.control.zoom({ position: "topright" }).addTo(map);
+
+      fetch('${API_CONFIG.BASE_URL}/anomaly_type-get')
+           .then(response => response.json())
+           .then(data => {
+           data.forEach(item => {
+            select.innerHTML += '<option value="' + item.id + '">' + item.nom + '</option>';
+          });
+      });
+
+
+          
+
+        
 
       // Groupe pour contenir tous les marqueurs envoyés par React Native
       const groupeMarqueurs = L.featureGroup().addTo(map);
@@ -95,7 +118,7 @@ const leafletMapDocument = `<!doctype html>
 
       const saveData = async () => {
     try {
-      const result = await fetch("${API_CONFIG.BASE_URL}/anomaly-post",{
+      const result = await fetch("${API_CONFIG.BASE_URL}/marker-post",{
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ latitude, longitude }),
