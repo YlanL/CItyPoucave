@@ -3,7 +3,7 @@ import { Asset } from "expo-asset";
 import { Platform } from "react-native";
 import API_CONFIG from "../config/api";
 
-const rawUri = Asset.fromModule(require("../../assets/images/marker2.png")).uri;
+const rawUri = Asset.fromModule(require("../../assets/images/marker_eau.png")).uri;
 const markerUri =
   Platform.OS === "web" &&
   typeof window !== "undefined" &&
@@ -76,7 +76,7 @@ const leafletMapDocument = `<!doctype html>
       popupAnchor: [0, -48]
     }); 
       // Fonction appelée par LeafletMap.tsx
-      window.afficherMarqueurs = function(liste) {
+      window.afficherMarqueurs = function(liste) { 
         groupeMarqueurs.clearLayers();
 
         liste.forEach(function(point) {
