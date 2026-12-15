@@ -1,24 +1,29 @@
 import { useRouter } from "expo-router";
 import { Button, StyleSheet, Text, View } from "react-native";
-
+import { useEffect } from "react";
 import LeafletMap from "@/components/LeafletMap";
 import API_CONFIG from "@/config/api";
 import { useState } from "react";
 export default function MapScreen() {
   const router = useRouter();
 
-     const mesPoints = [
-  { id: 1, lat: 48.8584, lng: 2.2945, titre: "Tour Eiffel", desc: "Paris" },
-  { id: 2, lat: 48.8606, lng: 2.3376, titre: "Louvre", desc: "Musée" },
-];
-  
+  const [MapPoints, setMapPoints] = useState([]);
+  useEffect(() => {
+    fetch(`${API_CONFIG.BASE_URL}/anomaly-get`)
+      .then((response) => response.json())
+      .then((json) => {
+        setMapPoints(json.data || []);
+      })
+      .catch((error) => console.error(error));
+  }, []);
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Button title="Retour" onPress={() => router.back()} />
         <Text style={styles.title}>Carte Leaflet</Text>
       </View>
-       <LeafletMap markers={mesPoints} />
+      <LeafletMap markers={MapPoints} />
     </View>
   );
 }

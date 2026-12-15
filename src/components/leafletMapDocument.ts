@@ -1,5 +1,16 @@
 //map basé a Paris parce que flemme de faire a géoloc maintenant
-import API_CONFIG from "../config/api"; 
+import { Asset } from "expo-asset";
+import { Platform } from "react-native";
+import API_CONFIG from "../config/api";
+
+const rawUri = Asset.fromModule(require("../../assets/images/marker2.png")).uri;
+const markerUri =
+  Platform.OS === "web" &&
+  typeof window !== "undefined" &&
+  rawUri.startsWith("/")
+    ? `${window.location.origin}${rawUri}`
+    : rawUri;
+
 const leafletMapDocument = `<!doctype html>
 <html lang="fr">
   <head>
@@ -25,6 +36,12 @@ const leafletMapDocument = `<!doctype html>
   </head>
   <body>
     <div id="map" role="application" aria-label="Carte interactive"></div>
+    <dialog id="marker-dialog">
+      <h2 id="marker-dialog-title">Ajouter un marqueur</h2>
+      <p id="marker-dialog-description">Voulez-vous ajouter un marqueur à cet endroit ?</p>
+      <button id="marker-dialog-confirm">Oui</button>
+      <button id="marker-dialog-cancel"">Non</button>
+    </dialog>
     <script
       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
       integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
@@ -32,6 +49,10 @@ const leafletMapDocument = `<!doctype html>
     ></script>
 
     <script>
+    const dialog = document.getElementById("marker-dialog"); //bouton pour marker
+    const confirmButton = document.getElementById("marker-dialog-confirm");
+    const cancelButton = document.getElementById("marker-dialog-cancel");
+
       const map = L.map("map", {
         center: [48.8566, 2.3522],
         zoom: 13,
@@ -48,13 +69,18 @@ const leafletMapDocument = `<!doctype html>
 
       // Groupe pour contenir tous les marqueurs envoyés par React Native
       const groupeMarqueurs = L.featureGroup().addTo(map);
-
+      const markerIcon = L.icon({
+      iconUrl: '${markerUri}',
+      iconSize: [36, 54],
+      iconAnchor: [18, 54],
+      popupAnchor: [0, -48]
+    }); 
       // Fonction appelée par LeafletMap.tsx
       window.afficherMarqueurs = function(liste) {
         groupeMarqueurs.clearLayers();
 
         liste.forEach(function(point) {
-          L.marker([point.lat, point.lng])
+          L.marker([point.lat, point.lng], { icon: markerIcon })
             .bindPopup("<b>" + point.titre + "</b><br>" + point.desc)
             .addTo(groupeMarqueurs);
         });
@@ -64,6 +90,9 @@ const leafletMapDocument = `<!doctype html>
           map.fitBounds(groupeMarqueurs.getBounds(), { padding: [40, 40] });
         }
       };
+
+     
+
       const saveData = async () => {
     try {
       const result = await fetch("${API_CONFIG.BASE_URL}/anomaly-post",{
@@ -71,6 +100,7 @@ const leafletMapDocument = `<!doctype html>
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ latitude, longitude }),
       });
+      
 
       const data = await result.json();
 
@@ -86,10 +116,18 @@ const leafletMapDocument = `<!doctype html>
       let latitude = "";
       let longitude = "";
       map.on('click', function(e) {
-          var marker = new L.marker([e.latlng.lat, e.latlng.lng]).addTo(map);
+          dialog.showModal();
+          confirmButton.onclick = function() {
+          var marker = new L.marker([e.latlng.lat, e.latlng.lng], { icon: markerIcon }).addTo(map);
           latitude = e.latlng.lat;
           longitude = e.latlng.lng;
           saveData();
+          dialog.close();
+        };
+        cancelButton.onclick = function() {
+          dialog.close();
+        };
+    
 
       });
     </script>
@@ -99,4 +137,3 @@ const leafletMapDocument = `<!doctype html>
 export default leafletMapDocument;
 
 //https://www.youtube.com/watch?v=nuvictDdCHI
-

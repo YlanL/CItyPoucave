@@ -35,7 +35,7 @@ router.post("/anomaly-post", async (req, res) => {
 
 router.get("/anomaly-get", async (req, res) => {
   try {
-    const text = "SELECT * FROM anomalie RETURNING latitude, longitude";
+    const text = "SELECT latitude::float as lat, longitude::float as lng FROM anomalie";
 
     const result = await pool.query(text);
 
