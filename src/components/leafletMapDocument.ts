@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 import API_CONFIG from "../config/api";
 
 const rawUri = Asset.fromModule(
-  require("../../assets/images/marker_eau.png"),
+  require("../../assets/images/marker_eau.svg"),
 ).uri;
 const markerUri =
   Platform.OS === "web" &&
