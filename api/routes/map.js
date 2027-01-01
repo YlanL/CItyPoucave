@@ -4,11 +4,11 @@ const { pool } = require("../database/pool");
 const router = express.Router();
 
 // POST /map
-router.post("/anomaly-post", async (req, res) => {
+router.post("/marker-post", async (req, res) => {
   try {
-    const { latitude, longitude } = req.body || {};
+    const { latitude, longitude, typeAnomalie } = req.body || {};
 
-    if (!latitude || !longitude) {
+    if (!latitude || !longitude || !typeAnomalie) {
       return res.status(400).json({ error: "Champs obligatoires manquants" });
     }
 
@@ -19,7 +19,7 @@ router.post("/anomaly-post", async (req, res) => {
       longitude,
       0, // nb_downvote
       0, // nb_upvote
-      1, // id_tp_ano (exemple, à remplacer par la valeur appropriée)
+      typeAnomalie,
     ];
 
     const result = await pool.query(text, values);
@@ -33,9 +33,9 @@ router.post("/anomaly-post", async (req, res) => {
   }
 });
 
-router.get("/anomaly-get", async (req, res) => {
+router.get("/marker-get", async (req, res) => {
   try {
-    const text = "SELECT * FROM anomalie RETURNING latitude, longitude";
+    const text = "SELECT latitude::float as lat, longitude::float as lng, id_tp_ano::integer as \"typeAnomalie\" FROM anomalie";
 
     const result = await pool.query(text);
 
